@@ -1,5 +1,7 @@
 ### EX8 Web Scraping On E-commerce platform using BeautifulSoup
-### DATE: 
+### DATE: 20-11-2026
+### Name: THARUN SRIDHAR
+### RegNo: 212223230230
 ### AIM: To perform Web Scraping on Amazon using (beautifulsoup) Python.
 ### Description: 
 <div align = "justify">
@@ -25,7 +27,7 @@ One can search, navigate, and modify data using a parser. It’s versatile and s
 8) Visualize Product Data using a Bar Chart
 
 ### Program:
-```PYTHON
+```
 import requests
 from bs4 import BeautifulSoup
 import re
@@ -49,7 +51,33 @@ def get_amazon_products(search_query):
     products_data = []  # List to store product information
 
     if response.status_code == 200:
-        /* TYPE YOUR CODE HERE
+        soup = BeautifulSoup(response.content, 'html.parser')
+        products = soup.find_all('div', {'class': 'product-tuple-listing'})
+
+        for product in products:
+            title = product.find('p', {'class': 'product-title'})
+            price = product.find('span', {'class': 'product-price'})
+            if price:
+                product_price = convert_price_to_float(price.get('data-price', '0'))
+            else:
+                product_price = 0.0  # Default to 0 if no price found
+            rating = product.find('div', {'class': 'filled-stars'})  # Assuming rating is shown with this class
+
+            if title and price:
+                product_name = title.text.strip()
+                #product_price = re.sub(r'[^\d.]', '', price.text.strip())  # Remove non-numeric chars for price
+                product_rating = rating['style'].split(';')[0].split(':')[-1] if rating else "No rating"
+                products_data.append({
+                    'Product': product_name,
+                    'Price': float(product_price),
+                    'Rating': product_rating
+                })
+                print(f'Product: {product_name}')
+                print(f'Price: {product_price}')
+                print(f'Rating: {product_rating}')
+                print('---')
+    else:
+        print('Failed to retrieve content')
 
     return sorted(products_data, key=lambda x: convert_price_to_float(x['Price']))
 
@@ -71,9 +99,10 @@ if products:  # Check if products list is not empty
     plt.show()
 else:
     print('No products found.')
-
 ```
 
 ### Output:
+<img width="1035" height="682" alt="image" src="https://github.com/user-attachments/assets/bb9d87a6-e6cc-41c6-a5d6-ad33c542b326" />
 
 ### Result:
+Thus, We had Successfully implemented the Web Scraping on Amazon using (beautifulsoup) Python.
